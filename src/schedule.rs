@@ -226,7 +226,10 @@ pub fn status(cfg: &ScheduleConfig) -> Result<String> {
 
     #[cfg(not(unix))]
     {
-        Ok(format!("Schedule config: {}\nBackend: unsupported", configured))
+        Ok(format!(
+            "Schedule config: {}\nBackend: unsupported",
+            configured
+        ))
     }
 }
 
@@ -251,7 +254,10 @@ fn render_launchd_plist(
     });
     let schedule_xml = match schedule {
         ParsedSchedule::IntervalSeconds(secs) => {
-            format!("    <key>StartInterval</key>\n    <integer>{}</integer>", secs)
+            format!(
+                "    <key>StartInterval</key>\n    <integer>{}</integer>",
+                secs
+            )
         }
         ParsedSchedule::CalendarEntries(entries) => {
             if entries.len() == 1 {
@@ -404,7 +410,10 @@ fn uninstall_launchd() -> Result<String> {
         .output();
     fs::remove_file(&plist_path)
         .with_context(|| format!("Failed to remove {}", plist_path.display()))?;
-    Ok(format!("Uninstalled launchd schedule ({})", plist_path.display()))
+    Ok(format!(
+        "Uninstalled launchd schedule ({})",
+        plist_path.display()
+    ))
 }
 
 #[cfg(all(unix, not(target_os = "macos")))]

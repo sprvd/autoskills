@@ -31,8 +31,12 @@ pub fn query_json(db_path: &Path, sql: &str) -> Result<Vec<Value>> {
         return Ok(Vec::new());
     }
 
-    let rows: Vec<Value> = serde_json::from_str(trimmed)
-        .with_context(|| format!("Failed to parse sqlite3 JSON output for {}", db_path.display()))?;
+    let rows: Vec<Value> = serde_json::from_str(trimmed).with_context(|| {
+        format!(
+            "Failed to parse sqlite3 JSON output for {}",
+            db_path.display()
+        )
+    })?;
     Ok(rows)
 }
 

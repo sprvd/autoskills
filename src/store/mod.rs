@@ -213,7 +213,10 @@ impl Store {
         read_skill_dir(&self.candidates_dir())
     }
 
-    pub fn existing_candidates_for_prompt(&self, project_name: &str) -> Result<Vec<(String, String)>> {
+    pub fn existing_candidates_for_prompt(
+        &self,
+        project_name: &str,
+    ) -> Result<Vec<(String, String)>> {
         let all = self.list_candidates()?;
         let filtered = all
             .into_iter()
@@ -329,9 +332,7 @@ impl Store {
         fs::remove_file(&source_path)
             .with_context(|| format!("Failed to remove {}", source_path.display()))?;
 
-        let rel_target = target_path
-            .strip_prefix(&self.home)
-            .unwrap_or(&target_path);
+        let rel_target = target_path.strip_prefix(&self.home).unwrap_or(&target_path);
         let commit_msg = format!("feat(skills): add {}", slug);
         git::stage_and_commit(&self.home, &[rel_target], &commit_msg)?;
 
@@ -395,7 +396,11 @@ pub fn render_proposal_markdown(
     body.push_str("\n\n## Правило\n");
     body.push_str(proposal.body.trim());
     body.push_str("\n\n## Контекст (почему добавлено)\n");
-    body.push_str(&format!("- ({}) {}", source_session, proposal.evidence.trim()));
+    body.push_str(&format!(
+        "- ({}) {}",
+        source_session,
+        proposal.evidence.trim()
+    ));
     body.push('\n');
 
     let doc = SkillDocument {

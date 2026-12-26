@@ -32,9 +32,7 @@ impl OpenAiHarness {
             .as_deref()
             .map(str::trim)
             .filter(|s| !s.is_empty())
-            .context(
-                "Harness mode is `openai`, but `harness.model` is not set in config.toml",
-            )?
+            .context("Harness mode is `openai`, but `harness.model` is not set in config.toml")?
             .to_string();
 
         let api_key = resolve_api_key(cfg)?;
@@ -104,9 +102,9 @@ impl TempCurlHeaderFile {
             opts.mode(0o600);
         }
 
-        let mut file = opts
-            .open(&path)
-            .with_context(|| format!("Failed to create temp curl header file {}", path.display()))?;
+        let mut file = opts.open(&path).with_context(|| {
+            format!("Failed to create temp curl header file {}", path.display())
+        })?;
         let escaped = api_key.replace('\\', "\\\\").replace('"', "\\\"");
         writeln!(file, "header = \"Authorization: Bearer {}\"", escaped)?;
         Ok(Self { path })

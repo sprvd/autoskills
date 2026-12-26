@@ -19,21 +19,33 @@ pub fn install_all() -> Result<Vec<String>> {
     if home.join(".gemini").exists() {
         let path = home.join(".gemini").join("config").join("hooks.json");
         install_antigravity_hook(&path, &exe_str)?;
-        report.push(format!("Antigravity: installed SessionStart hook in {}", path.display()));
+        report.push(format!(
+            "Antigravity: installed SessionStart hook in {}",
+            path.display()
+        ));
     }
 
     // 2. Claude Code (~/.claude/settings.json)
     if home.join(".claude").exists() {
         let path = home.join(".claude").join("settings.json");
         install_claude_hook(&path, &exe_str)?;
-        report.push(format!("Claude Code: installed SessionStart hook in {}", path.display()));
+        report.push(format!(
+            "Claude Code: installed SessionStart hook in {}",
+            path.display()
+        ));
     }
 
     // 3. Hermes (~/.hermes/hooks/autoskills-check.sh)
     if home.join(".hermes").exists() {
-        let path = home.join(".hermes").join("hooks").join(HERMES_HOOK_FILENAME);
+        let path = home
+            .join(".hermes")
+            .join("hooks")
+            .join(HERMES_HOOK_FILENAME);
         install_hermes_hook(&path, &exe_str)?;
-        report.push(format!("Hermes: installed hook script at {}", path.display()));
+        report.push(format!(
+            "Hermes: installed hook script at {}",
+            path.display()
+        ));
     }
 
     // 4. OpenCode (~/.config/opencode/plugins/autoskills-check.js)
@@ -68,15 +80,24 @@ pub fn uninstall_all() -> Result<Vec<String>> {
 
     let agy_path = home.join(".gemini").join("config").join("hooks.json");
     if uninstall_antigravity_hook(&agy_path)? {
-        report.push(format!("Antigravity: removed hook from {}", agy_path.display()));
+        report.push(format!(
+            "Antigravity: removed hook from {}",
+            agy_path.display()
+        ));
     }
 
     let claude_path = home.join(".claude").join("settings.json");
     if uninstall_claude_hook(&claude_path)? {
-        report.push(format!("Claude Code: removed hook from {}", claude_path.display()));
+        report.push(format!(
+            "Claude Code: removed hook from {}",
+            claude_path.display()
+        ));
     }
 
-    let hermes_path = home.join(".hermes").join("hooks").join(HERMES_HOOK_FILENAME);
+    let hermes_path = home
+        .join(".hermes")
+        .join("hooks")
+        .join(HERMES_HOOK_FILENAME);
     if hermes_path.exists() {
         fs::remove_file(&hermes_path)?;
         report.push(format!("Hermes: removed {}", hermes_path.display()));
@@ -110,7 +131,11 @@ pub fn status_all() -> Result<Vec<String>> {
     report.push(format!(
         "Antigravity ({}): {}",
         agy_path.display(),
-        if agy_installed { "installed" } else { "not installed" }
+        if agy_installed {
+            "installed"
+        } else {
+            "not installed"
+        }
     ));
 
     let claude_path = home.join(".claude").join("settings.json");
@@ -118,14 +143,25 @@ pub fn status_all() -> Result<Vec<String>> {
     report.push(format!(
         "Claude Code ({}): {}",
         claude_path.display(),
-        if claude_installed { "installed" } else { "not installed" }
+        if claude_installed {
+            "installed"
+        } else {
+            "not installed"
+        }
     ));
 
-    let hermes_path = home.join(".hermes").join("hooks").join(HERMES_HOOK_FILENAME);
+    let hermes_path = home
+        .join(".hermes")
+        .join("hooks")
+        .join(HERMES_HOOK_FILENAME);
     report.push(format!(
         "Hermes ({}): {}",
         hermes_path.display(),
-        if hermes_path.exists() { "installed" } else { "not installed" }
+        if hermes_path.exists() {
+            "installed"
+        } else {
+            "not installed"
+        }
     ));
 
     let opencode_path = home
@@ -136,7 +172,11 @@ pub fn status_all() -> Result<Vec<String>> {
     report.push(format!(
         "OpenCode ({}): {}",
         opencode_path.display(),
-        if opencode_path.exists() { "installed" } else { "not installed" }
+        if opencode_path.exists() {
+            "installed"
+        } else {
+            "not installed"
+        }
     ));
 
     Ok(report)
@@ -146,8 +186,8 @@ fn read_json_object(path: &Path) -> Result<Map<String, Value>> {
     if !path.exists() {
         return Ok(Map::new());
     }
-    let raw = fs::read_to_string(path)
-        .with_context(|| format!("Failed to read {}", path.display()))?;
+    let raw =
+        fs::read_to_string(path).with_context(|| format!("Failed to read {}", path.display()))?;
     if raw.trim().is_empty() {
         return Ok(Map::new());
     }
@@ -211,7 +251,10 @@ pub fn install_claude_hook(path: &Path, exe: &str) -> Result<()> {
         .entry("SessionStart")
         .or_insert_with(|| Value::Array(Vec::new()));
     let Some(arr) = session_start.as_array_mut() else {
-        anyhow::bail!("`hooks.SessionStart` in {} is not a JSON array", path.display());
+        anyhow::bail!(
+            "`hooks.SessionStart` in {} is not a JSON array",
+            path.display()
+        );
     };
 
     // Remove existing autoskills entries to stay idempotent
@@ -371,7 +414,10 @@ mod tests {
         assert!(uninstall_claude_hook(&claude_file).unwrap());
         assert!(!has_claude_hook(&claude_file));
         let claude_after = read_json_object(&claude_file).unwrap();
-        assert_eq!(claude_after.get("theme").and_then(|v| v.as_str()), Some("dark"));
+        assert_eq!(
+            claude_after.get("theme").and_then(|v| v.as_str()),
+            Some("dark")
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

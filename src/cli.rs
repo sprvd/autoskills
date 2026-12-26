@@ -427,15 +427,12 @@ fn read_project_from_antigravity_stdin() -> Option<String> {
     let mut buf = String::new();
     std::io::stdin().read_to_string(&mut buf).ok()?;
     let val: Value = serde_json::from_str(buf.trim()).ok()?;
-    let cwd = val
-        .get("cwd")
-        .and_then(|v| v.as_str())
-        .or_else(|| {
-            val.get("workspacePaths")
-                .and_then(|v| v.as_array())
-                .and_then(|a| a.first())
-                .and_then(|v| v.as_str())
-        })?;
+    let cwd = val.get("cwd").and_then(|v| v.as_str()).or_else(|| {
+        val.get("workspacePaths")
+            .and_then(|v| v.as_array())
+            .and_then(|a| a.first())
+            .and_then(|v| v.as_str())
+    })?;
     Path::new(cwd)
         .file_name()
         .and_then(|s| s.to_str())
@@ -522,7 +519,8 @@ pub fn run_digest_from_disk(
             continue;
         }
 
-        let harness = harness.ok_or_else(|| anyhow::anyhow!("Harness is required for non-dry-run digest"))?;
+        let harness =
+            harness.ok_or_else(|| anyhow::anyhow!("Harness is required for non-dry-run digest"))?;
         let raw_response = harness.run(&prompt)?;
         let proposals = parse_proposals(&raw_response, &digest.project_name)?;
         for proposal in &proposals {

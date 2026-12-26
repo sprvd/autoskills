@@ -226,7 +226,9 @@ mod tests {
         let ok = sample_session(now - 20 * 60, 3);
         let digest = build_digest(&ok, &cfg, now).expect("should build digest");
         assert_eq!(digest.project_name, "my-app");
-        assert!(digest.rendered_markdown.contains("[Tool: Read src/main.rs]"));
+        assert!(digest
+            .rendered_markdown
+            .contains("[Tool: Read src/main.rs]"));
         assert!(digest.rendered_markdown.contains("User message 1"));
     }
 

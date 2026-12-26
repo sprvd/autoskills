@@ -5,7 +5,10 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Symlinks accepted skills (`<slug>/SKILL.md` directories) into a target skills directory.
-pub fn link_skills_to_dir(source_skills_dir: &Path, target_skills_dir: &Path) -> Result<Vec<PathBuf>> {
+pub fn link_skills_to_dir(
+    source_skills_dir: &Path,
+    target_skills_dir: &Path,
+) -> Result<Vec<PathBuf>> {
     if !source_skills_dir.exists() {
         return Ok(Vec::new());
     }
@@ -79,11 +82,31 @@ pub fn sync_global_skills(store_home: &Path, via_npx: bool) -> Result<Vec<String
 
     // Sync into ~/.agents/skills (universal standard) + any installed agent skill directories
     let candidate_targets: Vec<(&str, PathBuf, bool)> = vec![
-        ("Universal (~/.agents/skills)", home_path.join(".agents").join("skills"), true),
-        ("Antigravity (~/.gemini/config/skills)", home_path.join(".gemini").join("config").join("skills"), home_path.join(".gemini").exists()),
-        ("Codex (~/.codex/skills)", home_path.join(".codex").join("skills"), home_path.join(".codex").exists()),
-        ("Claude Code (~/.claude/skills)", home_path.join(".claude").join("skills"), home_path.join(".claude").exists()),
-        ("Hermes (~/.hermes/skills)", home_path.join(".hermes").join("skills"), home_path.join(".hermes").exists()),
+        (
+            "Universal (~/.agents/skills)",
+            home_path.join(".agents").join("skills"),
+            true,
+        ),
+        (
+            "Antigravity (~/.gemini/config/skills)",
+            home_path.join(".gemini").join("config").join("skills"),
+            home_path.join(".gemini").exists(),
+        ),
+        (
+            "Codex (~/.codex/skills)",
+            home_path.join(".codex").join("skills"),
+            home_path.join(".codex").exists(),
+        ),
+        (
+            "Claude Code (~/.claude/skills)",
+            home_path.join(".claude").join("skills"),
+            home_path.join(".claude").exists(),
+        ),
+        (
+            "Hermes (~/.hermes/skills)",
+            home_path.join(".hermes").join("skills"),
+            home_path.join(".hermes").exists(),
+        ),
     ];
 
     let mut report = Vec::new();

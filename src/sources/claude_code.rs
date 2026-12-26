@@ -257,8 +257,7 @@ fn extract_user_turns(
                             if let Some(tool_id) = item.get("tool_use_id").and_then(|v| v.as_str())
                             {
                                 if let Some(&idx) = tool_use_indices.get(tool_id) {
-                                    if let Some(Turn::ToolCall { summary, .. }) =
-                                        turns.get_mut(idx)
+                                    if let Some(Turn::ToolCall { summary, .. }) = turns.get_mut(idx)
                                     {
                                         if !summary.contains("-> error") {
                                             if summary.is_empty() {
@@ -367,10 +366,7 @@ fn summarize_tool_input(tool_name: &str, input: Option<&Value>) -> String {
 }
 
 fn truncate_single_line(s: &str, max_chars: usize) -> String {
-    let single: String = s
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ");
+    let single: String = s.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut chars = single.chars();
     let truncated: String = chars.by_ref().take(max_chars).collect();
     if chars.next().is_some() {
